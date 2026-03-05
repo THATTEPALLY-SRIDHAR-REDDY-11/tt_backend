@@ -33,15 +33,20 @@ public List<Users> getAllUsers()
 }
 
  @PostMapping("/register")
-  public ResponseEntity<String>register(@RequestBody Users user)
+  public ResponseEntity<String>register(@RequestBody UserRegistrationDto registrationDto)
   {
-    Users u=this.userRepo.findByEmail(user.getEmail());
+    Users u=this.userRepo.findByEmail(registrationDto.getEmail());
     if(u!=null){
         return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already exists");
           //throw RuntimeException("Email already Exists")
     }
 
-    this.userRepo.save(user);   
+    Users user = new Users();
+    user.setEmail(registrationDto.getEmail());
+    user.setPassword(registrationDto.getPassword());
+    user.setName(registrationDto.getName());
+
+    this.userRepo.save(user);
     return ResponseEntity.status(HttpStatus.CREATED).body("User Registered Successfully");
 
   }
